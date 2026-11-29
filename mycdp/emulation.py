@@ -167,6 +167,9 @@ class UserAgentMetadata:
     full_version: typing.Optional[str] = None
     bitness: typing.Optional[str] = None
     wow64: typing.Optional[bool] = None
+    #: Used to specify User Agent form-factor values.
+    #: See https://wicg.github.io/ua-client-hints/#sec-ch-ua-form-factors
+    form_factors: typing.Optional[typing.List[str]] = None
 
     def to_json(self) -> T_JSON_DICT:
         json: T_JSON_DICT = dict()
@@ -187,6 +190,8 @@ class UserAgentMetadata:
             json["bitness"] = self.bitness
         if self.wow64 is not None:
             json["wow64"] = self.wow64
+        if self.form_factors is not None:
+            json["formFactors"] = list(self.form_factors)
         return json
 
     @classmethod
@@ -197,34 +202,31 @@ class UserAgentMetadata:
             architecture=str(json.get("architecture")),
             model=str(json.get("model")),
             mobile=bool(json.get("mobile")),
-            brands=(
-                [UserAgentBrandVersion.from_json(i) for i in json["brands"]]
-                if json.get("brands", None) is not None
-                else None
-            ),
-            full_version_list=(
-                [
-                    UserAgentBrandVersion.from_json(i)
-                    for i in json["fullVersionList"]
-                ]
-                if json.get("fullVersionList", None) is not None
-                else None
-            ),
-            full_version=(
-                str(json.get("fullVersion"))
-                if json.get("fullVersion", None) is not None
-                else None
-            ),
-            bitness=(
-                str(json.get("bitness"))
-                if json.get("bitness", None) is not None
-                else None
-            ),
+            brands=[
+                UserAgentBrandVersion.from_json(i) for i in json["brands"]
+            ]
+            if json.get("brands", None) is not None
+            else None,
+            full_version_list=[
+                UserAgentBrandVersion.from_json(i)
+                for i in json["fullVersionList"]
+            ]
+            if json.get("fullVersionList", None) is not None
+            else None,
+            full_version=str(json["fullVersion"])
+            if json.get("fullVersion", None) is not None
+            else None,
+            bitness=str(json["bitness"])
+            if json.get("bitness", None) is not None
+            else None,
             wow64=(
                 bool(json.get("wow64"))
                 if json.get("wow64", None) is not None
                 else None
             ),
+            form_factors=[str(i) for i in json["formFactors"]]
+            if json.get("formFactors", None) is not None
+            else None,
         )
 
 
