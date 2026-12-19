@@ -104,11 +104,34 @@ class Module:
         )
 
 
+@dataclass
+class DOMCounter:
+    """DOM object counter data."""
+    #: Object name. Should be presumed volatile and clients should
+    #: not expect the returned names to be consistent across runs.
+    name: str
+    #: Object count.
+    count: int
+
+    def to_json(self) -> T_JSON_DICT:
+        json: T_JSON_DICT = dict()
+        json["name"] = self.name
+        json["count"] = self.count
+        return json
+
+    @classmethod
+    def from_json(cls, json: T_JSON_DICT) -> DOMCounter:
+        return cls(
+            name=str(json["name"]),
+            count=int(json["count"]),
+        )
+
+
 def get_dom_counters() -> (
     typing.Generator[T_JSON_DICT, T_JSON_DICT, typing.Tuple[int, int, int]]
 ):
     """
-    :returns: A tuple with the following items:
+    Returns a tuple with the following items:
         0. **documents** -
         1. **nodes** -
         2. **jsEventListeners** -
@@ -124,9 +147,24 @@ def get_dom_counters() -> (
     )
 
 
+def get_dom_counters_for_leak_detection() -> (
+    typing.Generator[T_JSON_DICT, T_JSON_DICT, typing.List[DOMCounter]]
+):
+    """Returns DOM object counters."""
+    cmd_dict: T_JSON_DICT = {
+        "method": "Memory.getDOMCountersForLeakDetection",
+    }
+    json = yield cmd_dict
+    return [DOMCounter.from_json(i) for i in json["counters"]]
+
+
 def prepare_for_leak_detection() -> (
     typing.Generator[T_JSON_DICT, T_JSON_DICT, None]
 ):
+    """
+    Prepares for leak detection by terminating workers, stopping spellcheckers,
+    dropping non-essential internal caches, running garbage collections, etc.
+    """
     cmd_dict: T_JSON_DICT = {
         "method": "Memory.prepareForLeakDetection",
     }
