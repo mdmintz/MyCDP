@@ -15,6 +15,7 @@ from . import (
     emulation,
     extensions,
     fetch,
+    inspector,
     io,
     memory,
     network,
